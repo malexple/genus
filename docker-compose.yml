@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: genus-postgres
+    environment:
+      POSTGRES_DB: genus
+      POSTGRES_USER: genus
+      POSTGRES_PASSWORD: genus
+    ports:
+      - "5432:5432"
+    volumes:
+      - genus-pgdata:/var/lib/postgresql/data
+
+volumes:
+  genus-pgdata:

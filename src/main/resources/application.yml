@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: genus
+  datasource:
+    url: ${GENUS_DB_URL:jdbc:postgresql://localhost:5432/genus}
+    username: ${GENUS_DB_USER:genus}
+    password: ${GENUS_DB_PASSWORD:genus}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  thymeleaf:
+    cache: false
+
+genus:
+  default-org-id: 1
+  files:
+    root: ${GENUS_FILES_ROOT:./data/files}
+  locale:
+    default-locale: ru
+    supported: ru,en
+
+server:
+  port: 8080
