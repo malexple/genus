@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Файлы - Genus</title>
+</head>
+<body>
+<p><a th:href="@{/records/{g}(g=${page.recordGuid()})}">К записи</a></p>
+<h1>Файлы: <span th:text="${page.title()}">Запись</span></h1>
+<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
+<p th:if="${page.items().isEmpty()}"><i>Файлов пока нет.</i></p>
+<table border="1" cellpadding="4" th:unless="${page.items().isEmpty()}">
+    <tr><th></th><th>Файл</th><th>Тип</th><th>Размер</th><th>Загружен</th><th></th></tr>
+    <tr th:each="f : ${page.items()}">
+        <td>
+            <a th:if="${f.hasThumb()}" th:href="@{/files/{id}(id=${f.id()})}">
+                <img th:src="@{/files/{id}(id=${f.id()}, thumb=true)}" alt="" style="max-width:120px;max-height:120px">
+            </a>
+        </td>
+        <td>
+            <a th:href="@{/files/{id}(id=${f.id()})}" th:text="${f.title() != null} ? ${f.title()} : ${f.fileName()}">имя</a>
+            <br><small th:text="${f.fileName()}">имя</small>
+            <b th:if="${f.primary()}"> (главное фото)</b>
+            <p th:if="${f.description() != null}" th:text="${f.description()}"></p>
+        </td>
+        <td th:text="${f.kind()}">PHOTO</td>
+        <td th:text="${#numbers.formatDecimal(f.size() / 1024.0, 1, 1)} + ' КБ'">1 КБ</td>
+        <td th:text="${#temporals.format(f.uploadedAt(), 'dd.MM.yyyy HH:mm')}">дата</td>
+        <td th:if="${page.canEdit()}">
+            <form th:if="${f.kind() == 'PHOTO' and !f.primary()}" th:action="@{/files/{id}/primary(id=${f.id()})}" method="post">
+                <button type="submit">Сделать главным</button></form>
+            <form th:action="@{/files/{id}/delete(id=${f.id()})}" method="post"><button type="submit">Удалить</button></form>
+        </td>
+        <td th:unless="${page.canEdit()}"></td>
+    </tr>
+</table>
+<div th:if="${page.canEdit()}">
+    <h2>Загрузить файл</h2>
+    <form th:action="@{/records/{g}/files(g=${page.recordGuid()}, _csrf=${_csrf.token})}" method="post"
+          enctype="multipart/form-data">
+        <p><input type="file" name="file" required></p>
+        <p><label>Вид
+            <select name="kind"><option value="">определить автоматически</option>
+                <option value="PHOTO">Фото</option><option value="DOCUMENT">Документ</option>
+                <option value="BOOK">Книга</option><option value="AUDIO">Аудио</option>
+                <option value="OTHER">Другое</option></select></label></p>
+        <p><label>Название <input type="text" name="title" size="40"></label></p>
+        <p><label>Описание <input type="text" name="description" size="60"></label></p>
+        <button type="submit">Загрузить</button>
+    </form>
+</div>
+</body>
+</html>

@@ -1,6 +1,10 @@
 spring:
   application:
     name: genus
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 210MB
   datasource:
     url: ${GENUS_DB_URL:jdbc:postgresql://localhost:5432/genus}
     username: ${GENUS_DB_USER:genus}
@@ -22,6 +26,7 @@ genus:
     admin-password: ${GENUS_BOOTSTRAP_ADMIN_PASSWORD:}
   files:
     root: ${GENUS_FILES_ROOT:./data/files}
+    max-bytes: 209715200
   locale:
     default-locale: ru
     supported: ru,en
