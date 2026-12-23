@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Форма - Genus</title>
+</head>
+<body>
+<h1><span th:text="${form.guid() == null} ? 'Новая запись' : 'Изменение записи'">Запись</span>:
+    <span th:text="${form.objectLabel()}">Объект</span>
+    <small th:if="${form.recordType() != null}" th:text="'(' + ${form.recordType()} + ')'"></small></h1>
+<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
+<form th:action="@{${action}}" method="post">
+    <input type="hidden" name="rt" th:value="${rt}">
+    <div th:each="s : ${form.sections()}">
+        <h2 th:text="${s.title()}">Раздел</h2>
+        <div th:each="f : ${s.fields()}" style="margin-bottom:10px">
+            <label th:text="${f.label()} + (${f.required()} ? ' *' : '')" style="display:block;font-weight:bold">Поле</label>
+            <div th:switch="${f.type()}">
+                <textarea th:case="'longtext'" th:name="'f.' + ${f.name()}" rows="5" cols="70" th:text="${f.value()}"></textarea>
+                <input th:case="'number'" type="number" step="any" th:name="'f.' + ${f.name()}" th:value="${f.value()}">
+                <input th:case="'date'" type="date" th:name="'f.' + ${f.name()}" th:value="${f.value()}">
+                <input th:case="'datetime'" type="datetime-local" th:name="'f.' + ${f.name()}" th:value="${f.value()}">
+                <input th:case="'email'" type="email" th:name="'f.' + ${f.name()}" th:value="${f.value()}" size="40">
+                <input th:case="'url'" type="url" th:name="'f.' + ${f.name()}" th:value="${f.value()}" size="60">
+                <input th:case="'phone'" type="tel" th:name="'f.' + ${f.name()}" th:value="${f.value()}">
+                <input th:case="'geopoint'" type="text" th:name="'f.' + ${f.name()}" th:value="${f.value()}"
+                       placeholder="широта,долгота: 54.5293,36.2754" size="30">
+                <input th:case="'guid'" type="text" th:name="'f.' + ${f.name()}" th:value="${f.value()}" size="40">
+                <select th:case="'boolean'" th:name="'f.' + ${f.name()}">
+                    <option th:each="o : ${f.options()}" th:value="${o.value()}" th:text="${o.label()}"
+                            th:selected="${o.selected()}"></option>
+                </select>
+                <select th:case="'picklist'" th:name="'f.' + ${f.name()}">
+                    <option th:each="o : ${f.options()}" th:value="${o.value()}" th:text="${o.label()}"
+                            th:selected="${o.selected()}"></option>
+                </select>
+                <select th:case="'lookup'" th:name="'f.' + ${f.name()}">
+                    <option th:each="o : ${f.options()}" th:value="${o.value()}" th:text="${o.label()}"
+                            th:selected="${o.selected()}"></option>
+                </select>
+                <div th:case="'multipicklist'">
+                    <label th:each="o : ${f.options()}" style="display:block">
+                        <input type="checkbox" th:name="'f.' + ${f.name()}" th:value="${o.value()}"
+                               th:checked="${o.selected()}"> <span th:text="${o.label()}"></span>
+                    </label>
+                </div>
+                <div th:case="'address'">
+                    <input type="text" th:name="'f.' + ${f.name()} + '.street'" th:value="${f.parts()['street']}" placeholder="Улица, дом" size="40"><br>
+                    <input type="text" th:name="'f.' + ${f.name()} + '.city'" th:value="${f.parts()['city']}" placeholder="Город"><br>
+                    <input type="text" th:name="'f.' + ${f.name()} + '.region'" th:value="${f.parts()['region']}" placeholder="Регион"><br>
+                    <input type="text" th:name="'f.' + ${f.name()} + '.postalCode'" th:value="${f.parts()['postalCode']}" placeholder="Индекс"><br>
+                    <input type="text" th:name="'f.' + ${f.name()} + '.country'" th:value="${f.parts()['country']}" placeholder="Страна"><br>
+                    <input type="text" th:name="'f.' + ${f.name()} + '.lat'" th:value="${f.parts()['lat']}" placeholder="Широта" size="12">
+                    <input type="text" th:name="'f.' + ${f.name()} + '.lon'" th:value="${f.parts()['lon']}" placeholder="Долгота" size="12">
+                </div>
+                <input th:case="*" type="text" th:name="'f.' + ${f.name()}" th:value="${f.value()}" size="50">
+            </div>
+            <small th:if="${f.helpText() != null}" th:text="${f.helpText()}"></small>
+        </div>
+    </div>
+    <p><a th:href="@{/persons}">Отмена</a> <button type="submit">Сохранить</button></p>
+</form>
+</body>
+</html>

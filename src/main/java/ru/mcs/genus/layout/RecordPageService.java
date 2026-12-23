@@ -46,7 +46,7 @@ public class RecordPageService {
     public record SectionView(String title, int columns, List<Item> items) {
     }
 
-    public record RelatedView(String title, List<String> headers, List<List<Cell>> rows) {
+    public record RelatedView(String title, String object, String field, List<String> headers, List<List<Cell>> rows) {
     }
 
     public record RecordPage(UUID guid, String objectName, String objectLabel, String title, String recordType,
@@ -243,6 +243,6 @@ public class RecordPageService {
             }
             rows.add(row);
         }
-        return new RelatedView(rl.title(), headers, rows);
+        return new RelatedView(rl.title(), rl.object(), rl.field(), headers, rows);
     }
 }

@@ -10,6 +10,10 @@
 <p><span th:text="${page.objectLabel()}">Персона</span>
     <span th:if="${page.recordType() != null}" th:text="'/ ' + ${page.recordType()}"></span>
     <i th:if="${page.limited()}">Ограниченный доступ: показаны только общие сведения.</i></p>
+<p th:if="${canEdit}">
+    <a th:href="@{/records/{g}/edit(g=${page.guid()})}">Изменить</a> |
+    <a th:href="@{/records/{g}/delete(g=${page.guid()})}">Удалить</a>
+</p>
 <div th:each="s : ${page.sections()}">
     <h2 th:text="${s.title()}">Раздел</h2>
     <table border="1" cellpadding="4">
@@ -24,6 +28,7 @@
 </div>
 <div th:each="r : ${page.related()}">
     <h2 th:text="${r.title()}">Связанный список</h2>
+    <p th:if="${canEdit}"><a th:href="${'/records/new/' + r.object() + '?' + r.field() + '=' + page.guid()}">Добавить</a></p>
     <p th:if="${r.rows().isEmpty()}"><i>нет записей</i></p>
     <table border="1" cellpadding="4" th:unless="${r.rows().isEmpty()}">
         <tr><th th:each="h : ${r.headers()}" th:text="${h}">Колонка</th></tr>

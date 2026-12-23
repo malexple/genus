@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Раскладка - Genus</title>
+</head>
+<body>
+<h1>Раскладка для <span th:text="${object}">Obj</span>. Шаг 3 из 4: связанные списки</h1>
+<p>Формат строки: <code>Объект.Поле | Название | Колонка1, Колонка2</code>. Поле должно быть ссылкой на текущий объект.
+    Список можно оставить пустым.</p>
+<p><a th:href="@{/setup/objects/{o}/layouts/wizard/3(o=${object}, useDefault=true)}">Заполнить предложенными</a></p>
+<form th:action="@{/setup/objects/{o}/layouts/wizard/3(o=${object})}" method="post">
+    <textarea name="relatedText" rows="10" cols="80" th:text="${state.relatedText}"></textarea>
+    <p><a th:href="@{/setup/objects/{o}/layouts/wizard/2(o=${object})}">Назад</a> <button type="submit">Далее</button></p>
+</form>
+<h3>Что можно подключить</h3>
+<pre th:text="${suggestions}"></pre>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Раскладка - Genus</title>
+</head>
+<body>
+<h1>Раскладка для <span th:text="${object}">Obj</span>. Шаг 4 из 4: проверка</h1>
+<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
+<p>Имя: <b th:text="${state.name}">x</b>, подпись: <span th:text="${state.label}"></span></p>
+<div th:if="${definition != null}">
+    <div th:each="s : ${definition.sections()}">
+        <h3 th:text="${s.title()} + ' (колонок: ' + ${s.columnCount()} + ')'">Раздел</h3>
+        <ul><li th:each="f : ${s.fields()}" th:text="${f}">field</li></ul>
+    </div>
+    <div th:each="r : ${definition.relatedLists()}">
+        <h3 th:text="${r.title()} + ' - ' + ${r.object()} + '.' + ${r.field()}">Список</h3>
+        <p th:text="${r.columns()}">cols</p>
+    </div>
+</div>
+<form th:action="@{/setup/objects/{o}/layouts/wizard/save(o=${object})}" method="post">
+    <a th:href="@{/setup/objects/{o}/layouts/wizard/3(o=${object})}">Назад</a> <button type="submit">Сохранить раскладку</button>
+</form>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Раскладка - Genus</title>
+</head>
+<body>
+<h1>Раскладка для <span th:text="${object}">Obj</span>. Шаг 1 из 4: имя</h1>
+<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
+<form th:action="@{/setup/objects/{o}/layouts/wizard/1(o=${object})}" method="post">
+    <p><label>Имя (латиницей) <input name="name" th:value="${state.name}" th:readonly="${state.existing}" required></label></p>
+    <p><label>Подпись <input name="label" th:value="${state.label}"></label></p>
+    <a th:href="@{/setup/objects/{o}/layouts(o=${object})}">Отмена</a> <button type="submit">Далее</button>
+</form>
+</body>
+</html>

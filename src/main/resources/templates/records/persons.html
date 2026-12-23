@@ -6,7 +6,8 @@
 </head>
 <body>
 <h1>Персоны</h1>
-<p><a th:href="@{/}">На главную</a></p>
+<p><a th:href="@{/}">На главную</a>
+    <span th:if="${canEdit}"> | <a th:href="@{/records/new/Person}">Добавить персону</a></span></p>
 <table border="1" cellpadding="4">
     <tr><th>Имя</th><th></th></tr>
     <tr th:each="r : ${rows}">

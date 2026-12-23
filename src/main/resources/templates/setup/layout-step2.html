@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Раскладка - Genus</title>
+</head>
+<body>
+<h1>Раскладка для <span th:text="${object}">Obj</span>. Шаг 2 из 4: разделы и поля</h1>
+<p>Формат: строка <code>[Название раздела | колонок]</code>, под ней по одному полю в строке. Поле можно указать один раз.</p>
+<p><a th:href="@{/setup/objects/{o}/layouts/wizard/2(o=${object}, useDefault=true)}">Заполнить всеми полями</a></p>
+<form th:action="@{/setup/objects/{o}/layouts/wizard/2(o=${object})}" method="post">
+    <textarea name="sectionsText" rows="18" cols="60" th:text="${state.sectionsText}"></textarea>
+    <p><a th:href="@{/setup/objects/{o}/layouts/wizard/1(o=${object})}">Назад</a> <button type="submit">Далее</button></p>
+</form>
+<h3>Доступные поля</h3>
+<table border="1" cellpadding="3">
+    <tr><th>Имя</th><th>Название</th><th>Тип</th></tr>
+    <tr th:each="f : ${fields}"><td th:text="${f.name()}">n</td><td th:text="${f.label()}">l</td><td th:text="${f.type()}">t</td></tr>
+</table>
+</body>
+</html>
