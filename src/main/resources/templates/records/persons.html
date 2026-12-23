@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Персоны - Genus</title>
+</head>
+<body>
+<h1>Персоны</h1>
+<p><a th:href="@{/}">На главную</a></p>
+<table border="1" cellpadding="4">
+    <tr><th>Имя</th><th></th></tr>
+    <tr th:each="r : ${rows}">
+        <td><a th:href="@{/records/{g}(g=${r.guid()})}" th:text="${r.name()}">Имя</a></td>
+        <td th:text="${r.level()}"></td>
+    </tr>
+</table>
+</body>
+</html>

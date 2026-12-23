@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Запись - Genus</title>
+</head>
+<body>
+<p><a th:href="@{/persons}">Персоны</a> | <a th:href="@{/}">Главная</a></p>
+<h1 th:text="${page.title()}">Запись</h1>
+<p><span th:text="${page.objectLabel()}">Персона</span>
+    <span th:if="${page.recordType() != null}" th:text="'/ ' + ${page.recordType()}"></span>
+    <i th:if="${page.limited()}">Ограниченный доступ: показаны только общие сведения.</i></p>
+<div th:each="s : ${page.sections()}">
+    <h2 th:text="${s.title()}">Раздел</h2>
+    <table border="1" cellpadding="4">
+        <tr th:each="i : ${s.items()}">
+            <th align="left" th:text="${i.label()}">Поле</th>
+            <td>
+                <a th:if="${i.value().href() != null}" th:href="${i.value().href()}" th:text="${i.value().text()}">v</a>
+                <span th:if="${i.value().href() == null}" th:text="${i.value().text()}">v</span>
+            </td>
+        </tr>
+    </table>
+</div>
+<div th:each="r : ${page.related()}">
+    <h2 th:text="${r.title()}">Связанный список</h2>
+    <p th:if="${r.rows().isEmpty()}"><i>нет записей</i></p>
+    <table border="1" cellpadding="4" th:unless="${r.rows().isEmpty()}">
+        <tr><th th:each="h : ${r.headers()}" th:text="${h}">Колонка</th></tr>
+        <tr th:each="row : ${r.rows()}">
+            <td th:each="c : ${row}">
+                <a th:if="${c.href() != null}" th:href="${c.href()}" th:text="${c.text()}">v</a>
+                <span th:if="${c.href() == null}" th:text="${c.text()}">v</span>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

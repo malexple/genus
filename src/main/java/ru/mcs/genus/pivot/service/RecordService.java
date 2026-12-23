@@ -12,6 +12,7 @@ import ru.mcs.genus.pivot.model.PivotException;
 import ru.mcs.genus.pivot.repo.IndexRepository;
 import ru.mcs.genus.pivot.repo.MetadataRepository;
 import ru.mcs.genus.pivot.repo.RecordRepository;
+import ru.mcs.genus.pivot.repo.RecordTypeRepository;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -29,11 +30,14 @@ public class RecordService {
     private final MetadataRepository meta;
     private final RecordRepository records;
     private final IndexRepository indexes;
+    private final RecordTypeRepository recordTypes;
 
-    public RecordService(MetadataRepository meta, RecordRepository records, IndexRepository indexes) {
+    public RecordService(MetadataRepository meta, RecordRepository records, IndexRepository indexes,
+                         RecordTypeRepository recordTypes) {
         this.meta = meta;
         this.records = records;
         this.indexes = indexes;
+        this.recordTypes = recordTypes;
     }
 
     @Transactional
@@ -47,7 +51,7 @@ public class RecordService {
         r.setOrgId(orgId);
         r.setGuid(UUID.randomUUID());
         r.setObjId(obj.objId());
-        r.setRtId(rtId);
+        r.setRtId(resolveRecordType(orgId, obj.objId(), rtId));
         r.setName(name);
 
         applyValues(r, fields, values, false, by);
@@ -83,6 +87,18 @@ public class RecordService {
         records.softDelete(orgId, guid, by);
     }
 
+    private Integer resolveRecordType(int orgId, int objId, Integer rtId) {
+        if (rtId == null) {
+            return recordTypes.defaultFor(orgId, objId).orElse(null);
+        }
+        var rt = recordTypes.findById(orgId, rtId)
+                .orElseThrow(() -> new PivotException("Unknown record type: " + rtId));
+        if (rt.objId() != objId || !rt.active()) {
+            throw new PivotException("Record type does not belong to this object or is inactive: " + rtId);
+        }
+        return rtId;
+    }
+
     private void applyValues(MtRecord r, List<MtField> fields, Map<String, String> values,
                              boolean writeHistory, UUID by) {
         Map<String, MtField> byName = fields.stream()
@@ -95,6 +111,7 @@ public class RecordService {
             String norm = ValueCodec.normalize(f, e.getValue());
             if (norm != null) {
                 checkPicklist(f, norm);
+                checkRecordType(r, f, norm);
             }
             String old = r.getValue(f.fieldNum());
             if (Objects.equals(old, norm)) {
@@ -119,6 +136,23 @@ public class RecordService {
         for (String c : chosen) {
             if (!allowed.contains(c)) {
                 throw new PivotException("Field " + f.fieldName() + ": value '" + c + "' is not in the picklist");
+            }
+        }
+    }
+
+    private void checkRecordType(MtRecord r, MtField f, String norm) {
+        if (r.getRtId() == null || (f.type() != FieldType.PICKLIST && f.type() != FieldType.MULTIPICKLIST)) {
+            return;
+        }
+        Set<String> allowed = recordTypes.allowedValues(r.getRtId(), f.fieldId());
+        if (allowed.isEmpty()) {
+            return;
+        }
+        List<String> chosen = f.type() == FieldType.PICKLIST ? List.of(norm) : ValueCodec.splitMulti(norm);
+        for (String c : chosen) {
+            if (!allowed.contains(c)) {
+                throw new PivotException("Field " + f.fieldName() + ": value '" + c
+                        + "' is not allowed for this record type");
             }
         }
     }

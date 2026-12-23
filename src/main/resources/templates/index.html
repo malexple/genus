@@ -2,11 +2,15 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Genus</title>
+    <title>Главная - Genus</title>
 </head>
 <body>
 <h1>Genus</h1>
 <p>Вы вошли как <span th:text="${email}">user</span></p>
+<ul>
+    <li><a th:href="@{/persons}">Персоны моего рода</a></li>
+    <li th:if="${admin}"><a th:href="@{/setup/objects}">Настройка схемы</a></li>
+</ul>
 <form th:action="@{/logout}" method="post">
     <button type="submit">Выйти</button>
 </form>
