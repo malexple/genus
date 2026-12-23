@@ -27,10 +27,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationProvider provider) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationProvider provider,
+                                           AdminAuthorizationManager adminOnly) throws Exception {
         http.authenticationProvider(provider)
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/login", "/invite/**", "/error", "/actuator/health").permitAll()
+                        .requestMatchers("/setup/**", "/api/schema/**").access(adminOnly)
                         .anyRequest().authenticated())
                 .formLogin(f -> f
                         .loginPage("/login")

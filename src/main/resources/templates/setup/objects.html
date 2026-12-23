@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Объекты - Genus</title>
+</head>
+<body>
+<h1>Объекты</h1>
+<p><a th:href="@{/setup/objects/new}">Новый объект</a> | <a th:href="@{/}">На главную</a></p>
+<table border="1" cellpadding="4">
+    <tr><th>API-имя</th><th>Название</th><th>Тип</th><th>Полей</th><th>Свободно</th></tr>
+    <tr th:each="o : ${objects}">
+        <td><a th:href="@{/setup/objects/{n}(n=${o.name()})}" th:text="${o.name()}">Person</a></td>
+        <td th:text="${o.label()}">Персона</td>
+        <td th:text="${o.custom()} ? 'пользовательский' : 'стандартный'">стандартный</td>
+        <td th:text="${o.fieldCount()}">10</td>
+        <td th:text="${o.freeSlots()}">40</td>
+    </tr>
+</table>
+<h2>Глобальные списки</h2>
+<ul>
+    <li th:each="s : ${sets}"><span th:text="${s.name()}">Gender</span> (<span th:text="${s.valueCount()}">4</span>)</li>
+</ul>
+</body>
+</html>

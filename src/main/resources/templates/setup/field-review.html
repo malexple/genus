@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Новое поле - Genus</title>
+</head>
+<body>
+<h1>Новое поле для <span th:text="${objName}">Obj</span>. Шаг 3 из 3: проверка</h1>
+<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
+<ul>
+    <li>Тип: <b th:text="${state.type}">TEXT</b></li>
+    <li>Название: <b th:text="${state.label}">x</b></li>
+    <li>API-имя: <b th:text="${state.fieldName}">x</b></li>
+    <li>Обязательное: <span th:text="${state.required}"></span>, индексируется: <span th:text="${state.indexed}"></span>,
+        уникальное: <span th:text="${state.unique}"></span></li>
+    <li th:if="${state.referenceObject != null and !state.referenceObject.isEmpty()}">Связь с: <span th:text="${state.referenceObject}"></span></li>
+    <li th:if="${state.globalValueSet != null and !state.globalValueSet.isEmpty()}">Глобальный список: <span th:text="${state.globalValueSet}"></span></li>
+    <li th:if="${state.valuesText != null and !state.valuesText.isEmpty()}">Значения: <pre th:text="${state.valuesText}"></pre></li>
+</ul>
+<form th:action="@{/setup/objects/{n}/fields/new/create(n=${objName})}" method="post">
+    <a th:href="@{/setup/objects/{n}/fields/new/details(n=${objName})}">Назад</a> <button type="submit">Создать поле</button>
+</form>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Новый объект - Genus</title>
+</head>
+<body>
+<h1>Новый объект. Шаг 2 из 2: проверка</h1>
+<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
+<ul>
+    <li>Название: <b th:text="${state.label}">x</b></li>
+    <li>Множественное: <span th:text="${state.pluralLabel}"></span></li>
+    <li>API-имя: <b th:text="${state.objName}">x</b></li>
+    <li>Описание: <span th:text="${state.description}"></span></li>
+</ul>
+<form th:action="@{/setup/objects/new/create}" method="post">
+    <a th:href="@{/setup/objects/new}">Назад</a> <button type="submit">Создать и добавить поля</button>
+</form>
+</body>
+</html>

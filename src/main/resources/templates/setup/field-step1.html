@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Новое поле - Genus</title>
+</head>
+<body>
+<h1>Новое поле для <span th:text="${objName}">Obj</span>. Шаг 1 из 3: тип</h1>
+<form th:action="@{/setup/objects/{n}/fields/new(n=${objName})}" method="post">
+    <p th:each="t : ${types}">
+        <label><input type="radio" name="type" th:value="${t.type().name()}" required
+                      th:checked="${state.type != null and state.type == t.type()}">
+            <b th:text="${t.label()}">Текст</b> - <span th:text="${t.description()}">описание</span></label>
+    </p>
+    <a th:href="@{/setup/objects/{n}(n=${objName})}">Отмена</a> <button type="submit">Далее</button>
+</form>
+</body>
+</html>

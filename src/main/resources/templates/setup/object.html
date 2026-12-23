@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Объект - Genus</title>
+</head>
+<body>
+<h1><span th:text="${detail.summary().label()}">Персона</span>
+    <small>(<span th:text="${detail.summary().name()}">Person</span>)</small></h1>
+<p><a th:href="@{/setup/objects}">Все объекты</a> |
+    <a th:href="@{/setup/objects/{n}/fields/new(n=${detail.summary().name()})}">Новое поле</a></p>
+<p>Занято слотов: <span th:text="${detail.summary().fieldCount()}">10</span> из 50</p>
+<table border="1" cellpadding="4">
+    <tr><th>#</th><th>API-имя</th><th>Название</th><th>Тип</th><th>Инд.</th><th>Уник.</th><th>Обяз.</th><th>Связь / список</th></tr>
+    <tr th:each="f : ${detail.fields()}">
+        <td th:text="${f.slot()}">0</td>
+        <td th:text="${f.name()}">Name</td>
+        <td th:text="${f.label()}">Имя</td>
+        <td th:text="${f.type()}">text</td>
+        <td th:text="${f.indexed()} ? 'да' : ''"></td>
+        <td th:text="${f.unique()} ? 'да' : ''"></td>
+        <td th:text="${f.required()} ? 'да' : ''"></td>
+        <td>
+            <span th:if="${f.referenceObject() != null}" th:text="'-> ' + ${f.referenceObject()}"></span>
+            <span th:if="${f.globalValueSet() != null}" th:text="'набор ' + ${f.globalValueSet()}"></span>
+            <span th:each="v : ${f.values()}" th:if="${f.globalValueSet() == null}" th:text="${v.apiName()} + '; '"></span>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
