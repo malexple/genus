@@ -17,6 +17,9 @@ spring:
 
 genus:
   default-org-id: 1
+  bootstrap:
+    admin-email: ${GENUS_BOOTSTRAP_ADMIN_EMAIL:}
+    admin-password: ${GENUS_BOOTSTRAP_ADMIN_PASSWORD:}
   files:
     root: ${GENUS_FILES_ROOT:./data/files}
   locale:
