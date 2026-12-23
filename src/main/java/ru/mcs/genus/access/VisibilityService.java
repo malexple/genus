@@ -12,8 +12,9 @@ import java.util.UUID;
 /**
  * Видимость рода. Пользователь U видит полностью всех потомков (по кровным связям) каждого из своих
  * кровных предков, включая самого себя. Это даёт братьев, двоюродных и дальше по общему предку, а родню
- * двоюродного брата по его матери не показывает, пока не найдётся общий предок. Плюс одобренные гранты.
- * Ограниченный доступ (только для отображения): второй кровный родитель видимого человека и партнёры.
+ * двоюродного брата по его матери не показывает, пока не найдётся общий предок. Плюс одобренные гранты
+ * и персоны, которые пользователь сам внёс (они и их потомки). Ограниченный доступ (только для
+ * отображения): второй кровный родитель видимого человека и партнёры.
  */
 @Service
 public class VisibilityService {
@@ -34,7 +35,7 @@ public class VisibilityService {
     @Transactional(readOnly = true)
     public Map<UUID, AccessLevel> visibility(int orgId, UUID userId) {
         List<UUID> kin = new ArrayList<>();
-        List<UUID> sub = new ArrayList<>();
+        List<UUID> sub = new ArrayList<>(users.authoredPersons(orgId, userId));
         users.personGuid(orgId, userId).ifPresent(kin::add);
         for (AccessGrant g : grants.activeFor(orgId, userId)) {
             (g.scope() == GrantScope.KIN ? kin : sub).add(g.rootPersonGuid());
