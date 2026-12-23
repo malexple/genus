@@ -6,6 +6,9 @@
 </head>
 <body>
 <h1>Genus</h1>
-<p>Родословная. Организация по умолчанию: <span th:text="${orgId}">1</span></p>
+<p>Вы вошли как <span th:text="${email}">user</span></p>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Выйти</button>
+</form>
 </body>
 </html>

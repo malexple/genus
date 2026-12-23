@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход - Genus</title>
+</head>
+<body>
+<h1>Вход</h1>
+<p th:if="${param.error}">Неверный email, пароль или код.</p>
+<p th:if="${param.logout}">Вы вышли из системы.</p>
+<p th:if="${param.registered}">Регистрация завершена, войдите.</p>
+<form th:action="@{/login}" method="post">
+    <p><label>Email <input type="email" name="username" autofocus required></label></p>
+    <p><label>Пароль <input type="password" name="password" required></label></p>
+    <p><label>Код 2FA (если включён) <input type="text" name="totp" inputmode="numeric"
+                                            autocomplete="one-time-code" maxlength="6"></label></p>
+    <button type="submit">Войти</button>
+</form>
+</body>
+</html>

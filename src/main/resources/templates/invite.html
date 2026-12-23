@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Приглашение - Genus</title>
+</head>
+<body>
+<h1>Приглашение</h1>
+<p th:if="${error}" th:text="${error}">Ошибка</p>
+<div th:if="${info == null}">
+    <p>Приглашение недействительно или истекло.</p>
+</div>
+<div th:if="${info != null}">
+    <p>Вас приглашают в архив <b th:text="${info.treeName()}">Tree</b> с ролью
+        <span th:text="${info.role()}">VIEWER</span>.</p>
+    <form th:if="${loggedIn}" th:action="@{/invite/{t}/join(t=${token})}" method="post">
+        <button type="submit">Присоединиться</button>
+    </form>
+    <form th:unless="${loggedIn}" th:action="@{/invite/{t}/register(t=${token})}" method="post">
+        <p><label>Email <input type="email" name="email" required></label></p>
+        <p><label>Имя <input type="text" name="displayName"></label></p>
+        <p><label>Пароль (10-72 символа) <input type="password" name="password" required minlength="10"></label></p>
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+</div>
+</body>
+</html>
