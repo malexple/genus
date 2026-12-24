@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Поиск - Genus</title>
+</head>
+<body>
+<p><a th:href="@{/}">Главная</a> | <a th:href="@{/persons}">Персоны</a></p>
+<h1>Поиск персон</h1>
+<form th:action="@{/search}" method="get">
+    <label>Имя, фамилия или часть (несколько слов - все должны встретиться)
+        <input type="text" name="q" th:value="${q}" size="40" autofocus></label>
+    <label>Год рождения от <input type="number" name="from" th:value="${from}" style="width:6em" min="1" max="3000"></label>
+    <label>до <input type="number" name="to" th:value="${to}" style="width:6em" min="1" max="3000"></label>
+    <button type="submit">Найти</button>
+</form>
+<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
+<div th:if="${result != null}">
+    <p th:if="${result.hits().isEmpty()}"><i>Ничего не найдено среди доступных вам персон.</i></p>
+    <table border="1" cellpadding="4" th:unless="${result.hits().isEmpty()}">
+        <tr><th>Имя</th><th>Год рождения</th><th></th></tr>
+        <tr th:each="h : ${result.hits()}">
+            <td><a th:href="@{/records/{g}(g=${h.guid()})}" th:text="${h.name()}">Имя</a></td>
+            <td th:text="${h.birthYear()}"></td>
+            <td th:text="${h.level().name() == 'FULL'} ? '' : 'ограниченный доступ'"></td>
+        </tr>
+    </table>
+    <p th:if="${result.truncated()}"><i>Показаны первые 200 результатов, уточните запрос.</i></p>
+</div>
+</body>
+</html>

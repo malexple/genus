@@ -6,6 +6,7 @@
 </head>
 <body>
 <h1>Персоны</h1>
+<form th:action="@{/search}" method="get"><input type="text" name="q" placeholder="Быстрый поиск" size="30"> <button type="submit">Найти</button></form>
 <p><a th:href="@{/}">На главную</a>
     <span th:if="${canEdit}"> | <a th:href="@{/records/new/Person}">Добавить персону</a></span></p>
 <table border="1" cellpadding="4">
