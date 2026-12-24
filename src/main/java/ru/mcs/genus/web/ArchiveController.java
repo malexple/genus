@@ -29,6 +29,7 @@ import ru.mcs.genus.archive.ArchiveImportService.Summary;
 import ru.mcs.genus.archive.ArchiveScheduling;
 import ru.mcs.genus.archive.ExportSelection;
 import ru.mcs.genus.archive.ImportException;
+import ru.mcs.genus.book.PdfArchiveExtractor;
 import ru.mcs.genus.config.GenusProperties;
 import ru.mcs.genus.pivot.model.MtRecord;
 import ru.mcs.genus.pivot.model.PivotException;
@@ -115,6 +116,13 @@ public class ArchiveController {
         UUID id = UUID.randomUUID();
         Path target = tempFile(me.userId(), id);
         file.transferTo(target);
+        try {
+            PdfArchiveExtractor.unwrapIfPdf(target);
+        } catch (ArchiveFormatException e) {
+            Files.deleteIfExists(target);
+            model.addAttribute("error", e.getMessage());
+            return "archive/import";
+        }
         try {
             Summary summary = importer.preview(org(), me.userId(), target, Mode.COPY);
             fillPreview(model, id, summary, me);

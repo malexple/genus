@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF-книга - Genus</title>
+</head>
+<body>
+<p><a th:href="@{/records/{g}(g=${guid})}">К персоне</a></p>
+<h1>PDF-книга родословной</h1>
+<p>Корень: <b th:text="${name}">Имя</b>. В книгу попадают только персоны и записи, которые вам доступны полностью.</p>
+<form th:action="@{/book/{g}(g=${guid})}" method="post">
+    <p><label>Название книги <input type="text" name="title" size="50" placeholder="Родословная: ..."></label></p>
+    <p><label>Поколений предков (0-30) <input type="number" name="ancestors" value="3" min="0" max="30"></label>
+        <label>линия <select name="line"><option value="BOTH">по отцу и по матери</option>
+            <option value="PATERNAL">по отцу</option><option value="MATERNAL">по матери</option></select></label></p>
+    <p><label>Поколений потомков (0-30) <input type="number" name="descendants" value="1" min="0" max="30"></label></p>
+    <p><label><input type="checkbox" name="siblings" value="true"> Братья и сёстры</label></p>
+    <p>Подробность:
+        <label><input type="radio" name="detail" value="FULL" checked> всё (биография, события, документы, источники, страница на персону)</label>
+        <label><input type="radio" name="detail" value="BRIEF"> кратко (имена, годы, рождение и смерть, семья)</label></p>
+    <p><label><input type="checkbox" name="includeLimited" value="true"> Показывать родственников с ограниченным доступом (только имя)</label></p>
+    <p>Фотографии: <label><input type="radio" name="photos" value="true" checked> включить</label>
+        <label><input type="radio" name="photos" value="false"> без фото</label></p>
+    <p>Архив для обратной загрузки внутри PDF:
+        <label><input type="radio" name="embed" value="DATA" checked> данные без файлов</label>
+        <label><input type="radio" name="embed" value="FULL"> данные и файлы (PDF будет больше)</label>
+        <label><input type="radio" name="embed" value="NONE"> не вкладывать</label></p>
+    <button type="submit">Создать PDF</button>
+</form>
+</body>
+</html>
