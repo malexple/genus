@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Импорт завершён - Genus</title>
+</head>
+<body>
+<h1>Импорт завершён</h1>
+<ul><li th:each="e : ${summary.byObject()}"><span th:text="${e.key}">Person</span>: <span th:text="${e.value}">1</span></li></ul>
+<p>Файлов: <span th:text="${summary.attachments()}">0</span></p>
+<ul><li th:each="w : ${summary.warnings()}" th:text="${w}"></li></ul>
+<p><a th:href="@{/persons}">К списку персон</a></p>
+</body>
+</html>

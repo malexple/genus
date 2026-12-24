@@ -10,6 +10,7 @@
 <ul>
     <li><a th:href="@{/persons}">Персоны моего рода</a></li>
     <li><a th:href="@{/search}">Поиск</a></li>
+    <li><a th:href="@{/import}">Импорт архива .genus</a></li>
     <li th:if="${admin}"><a th:href="@{/setup/objects}">Настройка схемы</a></li>
 </ul>
 <form th:action="@{/logout}" method="post">

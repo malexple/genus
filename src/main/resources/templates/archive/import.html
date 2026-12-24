@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Импорт - Genus</title>
+</head>
+<body>
+<p><a th:href="@{/}">Главная</a></p>
+<h1>Импорт архива .genus</h1>
+<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
+<p>Сначала архив проверяется, ничего не записывается, пока вы не подтвердите.</p>
+<form th:action="@{/import/preview(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".genus,.zip" required>
+    <button type="submit">Проверить</button>
+</form>
+</body>
+</html>

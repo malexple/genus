@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Выгрузка - Genus</title>
+</head>
+<body>
+<p><a th:href="@{/records/{g}(g=${guid})}">К персоне</a></p>
+<h1>Выгрузка родословной (.genus)</h1>
+<p>Корень: <b th:text="${name}">Имя</b>. В архив попадут только персоны и записи, которые вам доступны полностью.</p>
+<form th:action="@{/export/{g}(g=${guid})}" method="post">
+    <p><label>Поколений предков (0-30) <input type="number" name="ancestors" value="3" min="0" max="30"></label></p>
+    <p><label>Линия предков
+        <select name="line"><option value="BOTH">по отцу и по матери</option>
+            <option value="PATERNAL">по отцу</option><option value="MATERNAL">по матери</option></select></label></p>
+    <p><label>Поколений потомков (0-30) <input type="number" name="descendants" value="1" min="0" max="30"></label></p>
+    <p><label><input type="checkbox" name="siblings" value="true"> Братья и сёстры</label></p>
+    <p>Файлы и фото:
+        <label><input type="radio" name="files" value="true" checked> включить</label>
+        <label><input type="radio" name="files" value="false"> без файлов</label></p>
+    <button type="submit">Скачать архив</button>
+</form>
+</body>
+</html>

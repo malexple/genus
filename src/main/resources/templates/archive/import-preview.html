@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Проверка архива - Genus</title>
+</head>
+<body>
+<h1>Проверка архива</h1>
+<div th:if="${!summary.errors().isEmpty()}" style="color:#b00020">
+    <h2>Ошибки (импорт невозможен)</h2>
+    <ul><li th:each="e : ${summary.errors()}" th:text="${e}">ошибка</li></ul>
+</div>
+<div th:if="${summary.errors().isEmpty()}">
+    <h2>Будет создано</h2>
+    <table border="1" cellpadding="4">
+        <tr><th>Объект</th><th>Записей</th></tr>
+        <tr th:each="e : ${summary.byObject()}"><td th:text="${e.key}">Person</td><td th:text="${e.value}">1</td></tr>
+    </table>
+    <p>Файлов: <span th:text="${summary.attachments()}">0</span></p>
+</div>
+<div th:if="${!summary.warnings().isEmpty()}">
+    <h3>Замечания</h3>
+    <ul><li th:each="w : ${summary.warnings()}" th:text="${w}">замечание</li></ul>
+</div>
+<form th:if="${summary.errors().isEmpty()}" th:action="@{/import/{id}/run(id=${id})}" method="post">
+    <p><label><input type="radio" name="mode" value="COPY" checked> Копия: новые идентификаторы, связи сохраняются</label></p>
+    <p th:if="${admin}"><label><input type="radio" name="mode" value="RESTORE"> Восстановление: прежние идентификаторы (если они свободны)</label></p>
+    <button type="submit">Импортировать</button>
+</form>
+<form th:action="@{/import/{id}/cancel(id=${id})}" method="post"><button type="submit">Отмена</button></form>
+</body>
+</html>

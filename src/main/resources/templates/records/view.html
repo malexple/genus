@@ -14,7 +14,8 @@
     <a th:href="@{/records/{g}/edit(g=${page.guid()})}">Изменить</a> |
     <a th:href="@{/records/{g}/delete(g=${page.guid()})}">Удалить</a>
 </p>
-<p><a th:href="@{/records/{g}/files(g=${page.guid()})}">Файлы и фото</a></p>
+<p><a th:href="@{/records/{g}/files(g=${page.guid()})}">Файлы и фото</a>
+<span th:if="${page.objectName() == 'Person' and !page.limited()}"> | <a th:href="@{/export/{g}(g=${page.guid()})}">Выгрузить родословную (.genus)</a></span></p>
 <div th:each="s : ${page.sections()}">
     <h2 th:text="${s.title()}">Раздел</h2>
     <table border="1" cellpadding="4">
