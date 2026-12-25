@@ -1,20 +1,71 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Персоны - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Персоны', active='persons', content=~{:: content})}">
 <body>
-<h1>Персоны</h1>
-<form th:action="@{/search}" method="get"><input type="text" name="q" placeholder="Быстрый поиск" size="30"> <button type="submit">Найти</button></form>
-<p><a th:href="@{/}">На главную</a>
-    <span th:if="${canEdit}"> | <a th:href="@{/records/new/Person}">Добавить персону</a></span></p>
-<table border="1" cellpadding="4">
-    <tr><th>Имя</th><th></th></tr>
-    <tr th:each="r : ${rows}">
-        <td><a th:href="@{/records/{g}(g=${r.guid()})}" th:text="${r.name()}">Имя</a></td>
-        <td th:text="${r.level()}"></td>
-    </tr>
-</table>
+<div th:fragment="content">
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow">Семейный архив</div>
+            <h1>Персоны</h1>
+            <p>Люди вашего рода и доступные вам связанные персоны.</p>
+        </div>
+        <div class="page-header__actions" th:if="${canEdit}">
+            <a class="button button--primary" th:href="@{/records/new/Person}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Добавить персону
+            </a>
+        </div>
+    </header>
+
+    <form class="filter-panel" th:action="@{/search}" method="get" role="search">
+        <div class="filter-panel__row filter-panel__row--single">
+            <div class="form-field">
+                <label for="person-search">Быстрый поиск</label>
+                <input id="person-search" type="search" name="q"
+                       placeholder="Имя, фамилия или часть имени" autocomplete="off">
+            </div>
+            <div class="filter-panel__actions">
+                <button class="button button--secondary" type="submit">Найти</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="list-meta">
+        <span>Список персон</span>
+        <span class="list-meta__count" th:text="'Всего: ' + ${#lists.size(rows)}">Всего: 0</span>
+    </div>
+
+    <div class="panel empty-state" th:if="${rows.isEmpty()}">
+        <h2>В архиве пока нет персон</h2>
+        <p>Начните с первого человека или импортируйте существующий архив.</p>
+        <div class="inline-actions">
+            <a class="button button--primary" th:href="@{/records/new/Person}" th:if="${canEdit}">Добавить первую персону</a>
+            <a class="button button--secondary" th:href="@{/import}">Импортировать .genus</a>
+        </div>
+    </div>
+
+    <div class="data-table-wrap" th:unless="${rows.isEmpty()}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th scope="col">Имя</th>
+                <th scope="col" class="data-table__access">Доступ</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rows}">
+                <td>
+                    <a class="data-table__primary" th:href="@{/records/{g}(g=${r.guid()})}"
+                       th:text="${r.name()}">Имя персоны</a>
+                </td>
+                <td class="data-table__access">
+                    <span class="badge" th:if="${r.level().isEmpty()}">Полный</span>
+                    <span class="badge badge--limited" th:unless="${r.level().isEmpty()}">Ограниченный</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 </body>
 </html>

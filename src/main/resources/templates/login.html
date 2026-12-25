@@ -2,19 +2,66 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Вход - Genus</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#441100">
+    <title>Вход · Genus</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/genus.css}">
 </head>
 <body>
-<h1>Вход</h1>
-<p th:if="${param.error}">Неверный email, пароль или код.</p>
-<p th:if="${param.logout}">Вы вышли из системы.</p>
-<p th:if="${param.registered}">Регистрация завершена, войдите.</p>
-<form th:action="@{/login}" method="post">
-    <p><label>Email <input type="email" name="username" autofocus required></label></p>
-    <p><label>Пароль <input type="password" name="password" required></label></p>
-    <p><label>Код 2FA (если включён) <input type="text" name="totp" inputmode="numeric"
-                                            autocomplete="one-time-code" maxlength="6"></label></p>
-    <button type="submit">Войти</button>
-</form>
+<main class="login-page">
+    <section class="login-visual" aria-labelledby="login-statement">
+        <a class="brand" th:href="@{/login}" aria-label="Genus">
+            <svg class="brand__mark" viewBox="0 0 36 36" aria-hidden="true">
+                <path d="M18 30V15M18 19l-8-6M18 23l8-6M10 13V7M26 17v-6" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="10" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="26" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="18" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M13 31h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="brand__word">genus</span>
+        </a>
+        <div class="login-visual__statement">
+            <h1 id="login-statement">У каждого имени есть место в истории.</h1>
+            <p>Сохраняйте не только даты и родство, но и документы, свидетельства, разные версии имён и контекст эпохи.</p>
+        </div>
+        <div class="login-visual__footer">Генеалогическая исследовательская платформа</div>
+    </section>
+
+    <section class="login-main" aria-labelledby="login-title">
+        <form class="login-form" th:action="@{/login}" method="post">
+            <h2 id="login-title">Вход в архив</h2>
+            <p class="login-form__intro">Продолжите работу с семейной историей.</p>
+
+            <div class="alert" role="alert" th:if="${param.error}">
+                <p>Неверный email, пароль или код двухфакторной аутентификации.</p>
+            </div>
+            <div class="alert alert--success" role="status" th:if="${param.logout}">
+                <p>Вы вышли из системы.</p>
+            </div>
+            <div class="alert alert--success" role="status" th:if="${param.registered}">
+                <p>Регистрация завершена. Теперь можно войти.</p>
+            </div>
+
+            <div class="form-field">
+                <label for="login-email">Email</label>
+                <input id="login-email" type="email" name="username" autocomplete="username" autofocus required>
+            </div>
+            <div class="form-field">
+                <label for="login-password">Пароль</label>
+                <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <div class="form-field">
+                <label for="login-totp">Код 2FA <span class="field-help">если включён</span></label>
+                <input id="login-totp" type="text" name="totp" inputmode="numeric" autocomplete="one-time-code"
+                       maxlength="6" pattern="[0-9]{6}" aria-describedby="login-totp-help">
+                <small class="field-help" id="login-totp-help">Шесть цифр из приложения‑аутентификатора.</small>
+            </div>
+            <button class="button button--primary" type="submit">Войти</button>
+            <p class="login-form__note">Доступ в род предоставляется по приглашению.</p>
+        </form>
+    </section>
+</main>
 </body>
 </html>

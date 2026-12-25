@@ -1,20 +1,45 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Главная - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Мой род', active='home', content=~{:: content})}">
 <body>
-<h1>Genus</h1>
-<p>Вы вошли как <span th:text="${email}">user</span></p>
-<ul>
-    <li><a th:href="@{/persons}">Персоны моего рода</a></li>
-    <li><a th:href="@{/search}">Поиск</a></li>
-    <li><a th:href="@{/import}">Импорт архива .genus</a></li>
-    <li th:if="${admin}"><a th:href="@{/setup/objects}">Настройка схемы</a></li>
-</ul>
-<form th:action="@{/logout}" method="post">
-    <button type="submit">Выйти</button>
-</form>
+<div th:fragment="content">
+    <section class="workspace-hero" aria-labelledby="workspace-title">
+        <div>
+            <div class="eyebrow">Семейный архив</div>
+            <h1 id="workspace-title">История рода,<br>собранная по связям.</h1>
+            <p>Персоны, события, документы и источники образуют единую картину — от отдельного факта до истории целого поколения.</p>
+        </div>
+        <div class="workspace-hero__actions">
+            <a class="button button--primary" th:href="@{/persons}">Открыть персон</a>
+            <a class="button button--secondary" th:href="@{/search}">Найти в архиве</a>
+        </div>
+    </section>
+
+    <section class="workspace-section" aria-labelledby="workspace-actions">
+        <h2 id="workspace-actions">Работа с родом</h2>
+        <div class="quick-list">
+            <a class="quick-list__item" th:href="@{/persons}">
+                <span class="quick-list__title">Персоны</span>
+                <span class="quick-list__description">Просматривайте доступных людей, дополняйте сведения и переходите к родственным связям.</span>
+                <span class="quick-list__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="quick-list__item" th:href="@{/search}">
+                <span class="quick-list__title">Поиск</span>
+                <span class="quick-list__description">Находите персон по имени, фамилии и диапазону лет рождения.</span>
+                <span class="quick-list__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="quick-list__item" th:href="@{/import}">
+                <span class="quick-list__title">Импорт архива</span>
+                <span class="quick-list__description">Загружайте архив .genus, проверяйте состав и переносите данные в рабочее пространство.</span>
+                <span class="quick-list__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="quick-list__item" th:href="@{/setup/objects}" th:if="${admin}">
+                <span class="quick-list__title">Настройка схемы</span>
+                <span class="quick-list__description">Управляйте объектами, полями, типами записей и страницами под устройство вашего рода.</span>
+                <span class="quick-list__arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+</div>
 </body>
 </html>

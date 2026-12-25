@@ -31,7 +31,8 @@ public class SecurityConfig {
                                            AdminAuthorizationManager adminOnly) throws Exception {
         http.authenticationProvider(provider)
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/login", "/invite/**", "/error", "/actuator/health").permitAll()
+                        .requestMatchers("/login", "/invite/**", "/error", "/actuator/health",
+                                "/css/**", "/js/**", "/images/**", "/fonts/**").permitAll()
                         .requestMatchers("/setup/**", "/api/schema/**").access(adminOnly)
                         .anyRequest().authenticated())
                 .formLogin(f -> f

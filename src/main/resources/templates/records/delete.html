@@ -1,15 +1,32 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Удаление - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Удаление записи', active='persons', content=~{:: content})}">
 <body>
-<h1>Удалить запись?</h1>
-<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
-<p>Запись <span th:text="${objectName}">Obj</span> будет удалена. Для персоны вместе с ней удаляются её связи.</p>
-<form th:action="@{/records/{g}/delete(g=${guid})}" method="post">
-    <a th:href="@{/records/{g}(g=${guid})}">Отмена</a> <button type="submit">Удалить</button>
-</form>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a th:href="@{/records/{g}(g=${guid})}">Вернуться к записи</a>
+    </nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow">Необратимое действие</div>
+            <h1>Удалить запись?</h1>
+        </div>
+    </header>
+
+    <div class="alert" role="alert" th:if="${error}">
+        <p th:text="${error}">Ошибка</p>
+    </div>
+
+    <section class="panel confirmation">
+        <h2 th:text="${objectName}">Объект</h2>
+        <p class="confirmation__warning">Запись будет удалена. Для персоны вместе с ней удаляются её родственные связи. Отменить это действие нельзя.</p>
+        <form th:action="@{/records/{g}/delete(g=${guid})}" method="post">
+            <div class="form-actions">
+                <a class="button button--secondary" th:href="@{/records/{g}(g=${guid})}">Отмена</a>
+                <button class="button button--danger" type="submit">Удалить запись</button>
+            </div>
+        </form>
+    </section>
+</div>
 </body>
 </html>
