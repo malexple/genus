@@ -1,0 +1,11 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="steps(current, total)" class="wizard-progress">
+    <div class="wizard-progress__caption" th:text="'Шаг ' + ${current} + ' из ' + ${total}">Шаг 1 из 4</div>
+    <ol class="wizard-steps" aria-label="Этапы мастера">
+        <li th:each="i : ${#numbers.sequence(1, total)}"
+            th:classappend="${i < current ? 'is-complete' : (i == current ? 'is-current' : '')}"
+            th:attr="aria-current=${i == current ? 'step' : null}">
+            <span class="wizard-steps__number" th:text="${i}">1</span>
+            <span class="wizard-steps__text" th:text="'Шаг ' + ${i}">Шаг 1</span>
+        </li>
+    </ol>
+</div>

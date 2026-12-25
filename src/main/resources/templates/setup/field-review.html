@@ -1,24 +1,40 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Новое поле - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Проверка поля · ' + ${objName}, active='setup', content=~{:: content})}">
 <body>
-<h1>Новое поле для <span th:text="${objName}">Obj</span>. Шаг 3 из 3: проверка</h1>
-<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
-<ul>
-    <li>Тип: <b th:text="${state.type}">TEXT</b></li>
-    <li>Название: <b th:text="${state.label}">x</b></li>
-    <li>API-имя: <b th:text="${state.fieldName}">x</b></li>
-    <li>Обязательное: <span th:text="${state.required}"></span>, индексируется: <span th:text="${state.indexed}"></span>,
-        уникальное: <span th:text="${state.unique}"></span></li>
-    <li th:if="${state.referenceObject != null and !state.referenceObject.isEmpty()}">Связь с: <span th:text="${state.referenceObject}"></span></li>
-    <li th:if="${state.globalValueSet != null and !state.globalValueSet.isEmpty()}">Глобальный список: <span th:text="${state.globalValueSet}"></span></li>
-    <li th:if="${state.valuesText != null and !state.valuesText.isEmpty()}">Значения: <pre th:text="${state.valuesText}"></pre></li>
-</ul>
-<form th:action="@{/setup/objects/{n}/fields/new/create(n=${objName})}" method="post">
-    <a th:href="@{/setup/objects/{n}/fields/new/details(n=${objName})}">Назад</a> <button type="submit">Создать поле</button>
-</form>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><a th:href="@{/setup/objects/{n}(n=${objName})}" th:text="${objName}">Person</a><span aria-hidden="true">/</span><span>Новое поле</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${objName}">Person</div>
+            <h1>Проверьте новое поле</h1>
+            <p>После сохранения поле станет доступно в раскладках и формах записей.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(3, 3)}"></div>
+    <div class="alert" role="alert" th:if="${error}"><p th:text="${error}">Ошибка</p></div>
+
+    <form class="wizard-panel" th:action="@{/setup/objects/{n}/fields/new/create(n=${objName})}" method="post">
+        <dl class="review-list">
+            <div class="review-row"><dt>Тип</dt><dd><span class="type-badge" th:text="${state.type}">TEXT</span></dd></div>
+            <div class="review-row"><dt>Название</dt><dd th:text="${state.label}">Дата съёмки</dd></div>
+            <div class="review-row"><dt>API-имя</dt><dd class="api-name" th:text="${state.fieldName}">PhotoDate</dd></div>
+            <div class="review-row"><dt>Свойства</dt><dd>
+                Обязательное: <strong th:text="${state.required ? 'да' : 'нет'}">нет</strong> ·
+                Индексируется: <strong th:text="${state.indexed ? 'да' : 'нет'}">нет</strong> ·
+                Уникальное: <strong th:text="${state.unique ? 'да' : 'нет'}">нет</strong>
+            </dd></div>
+            <div class="review-row" th:if="${state.length != null}"><dt>Длина</dt><dd class="data-code" th:text="${state.length}">255</dd></div>
+            <div class="review-row" th:if="${state.helpText != null and !state.helpText.isEmpty()}"><dt>Подсказка</dt><dd th:text="${state.helpText}">Подсказка</dd></div>
+            <div class="review-row" th:if="${state.referenceObject != null and !state.referenceObject.isEmpty()}"><dt>Связанный объект</dt><dd class="api-name" th:text="${state.referenceObject}">Person</dd></div>
+            <div class="review-row" th:if="${state.globalValueSet != null and !state.globalValueSet.isEmpty()}"><dt>Глобальный список</dt><dd class="api-name" th:text="${state.globalValueSet}">Gender</dd></div>
+            <div class="review-row" th:if="${state.valuesText != null and !state.valuesText.isEmpty()}"><dt>Значения</dt><dd><pre th:text="${state.valuesText}">Значения</pre></dd></div>
+        </dl>
+        <div class="wizard-actions">
+            <a class="button button--secondary" th:href="@{/setup/objects/{n}/fields/new/details(n=${objName})}">Назад</a>
+            <button class="button button--primary" type="submit">Создать поле</button>
+        </div>
+    </form>
+</div>
 </body>
 </html>

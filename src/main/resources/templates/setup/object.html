@@ -1,32 +1,79 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Объект - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title=${detail.summary().label()}, active='setup', content=~{:: content})}">
 <body>
-<h1><span th:text="${detail.summary().label()}">Персона</span>
-    <small>(<span th:text="${detail.summary().name()}">Person</span>)</small></h1>
-<p><a th:href="@{/setup/objects}">Все объекты</a> |
-    <a th:href="@{/setup/objects/{n}/fields/new(n=${detail.summary().name()})}">Новое поле</a> |
-    <a th:href="@{/setup/objects/{n}/layouts(n=${detail.summary().name()})}">Раскладки</a></p>
-<p>Занято слотов: <span th:text="${detail.summary().fieldCount()}">10</span> из 50</p>
-<table border="1" cellpadding="4">
-    <tr><th>#</th><th>API-имя</th><th>Название</th><th>Тип</th><th>Инд.</th><th>Уник.</th><th>Обяз.</th><th>Связь / список</th></tr>
-    <tr th:each="f : ${detail.fields()}">
-        <td th:text="${f.slot()}">0</td>
-        <td th:text="${f.name()}">Name</td>
-        <td th:text="${f.label()}">Имя</td>
-        <td th:text="${f.type()}">text</td>
-        <td th:text="${f.indexed()} ? 'да' : ''"></td>
-        <td th:text="${f.unique()} ? 'да' : ''"></td>
-        <td th:text="${f.required()} ? 'да' : ''"></td>
-        <td>
-            <span th:if="${f.referenceObject() != null}" th:text="'-> ' + ${f.referenceObject()}"></span>
-            <span th:if="${f.globalValueSet() != null}" th:text="'набор ' + ${f.globalValueSet()}"></span>
-            <span th:each="v : ${f.values()}" th:if="${f.globalValueSet() == null}" th:text="${v.apiName()} + '; '"></span>
-        </td>
-    </tr>
-</table>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a th:href="@{/setup/objects}">Объекты</a>
+        <span aria-hidden="true">/</span>
+        <span th:text="${detail.summary().name()}">Person</span>
+    </nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${detail.summary().name()}">Person</div>
+            <h1 th:text="${detail.summary().label()}">Персона</h1>
+            <p th:text="${detail.summary().description() == null ? 'Поля и структура записей объекта.' : detail.summary().description()}">Описание объекта</p>
+        </div>
+        <div class="page-header__actions">
+            <a class="button button--secondary" th:href="@{/setup/objects/{n}/layouts(n=${detail.summary().name()})}">Раскладки</a>
+            <a class="button button--primary" th:href="@{/setup/objects/{n}/fields/new(n=${detail.summary().name()})}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Новое поле
+            </a>
+        </div>
+    </header>
+
+    <div class="slot-summary">
+        <div class="slot-summary__copy">
+            <strong th:text="${detail.summary().fieldCount()} + ' / 50'">7 / 50</strong>
+            <span>занято слотов полей</span>
+        </div>
+        <div>
+            <label class="sr-only" for="slot-usage">Занято слотов полей</label>
+            <meter class="slot-meter" id="slot-usage" min="0" max="50"
+                   th:value="${detail.summary().fieldCount()}" th:text="${detail.summary().fieldCount()} + ' из 50'">7 из 50</meter>
+        </div>
+    </div>
+
+    <section aria-labelledby="fields-title">
+        <div class="list-meta">
+            <span id="fields-title">Поля объекта</span>
+            <span class="list-meta__count" th:text="'Всего: ' + ${#lists.size(detail.fields())}">Всего: 0</span>
+        </div>
+        <div class="data-table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">API-имя</th>
+                    <th scope="col">Название</th>
+                    <th scope="col">Тип</th>
+                    <th scope="col">Индекс</th>
+                    <th scope="col">Уникальное</th>
+                    <th scope="col">Обязательное</th>
+                    <th scope="col">Связь / значения</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${detail.fields()}">
+                    <td class="data-table__number" th:text="${f.slot()}">0</td>
+                    <td class="api-name" th:text="${f.name()}">Name</td>
+                    <td class="data-table__primary" th:text="${f.label()}">Имя</td>
+                    <td><span class="type-badge" th:text="${f.type()}">text</span></td>
+                    <td><span th:class="${f.indexed()} ? 'boolean-yes' : 'boolean-no'" th:text="${f.indexed()} ? 'да' : '—'">—</span></td>
+                    <td><span th:class="${f.unique()} ? 'boolean-yes' : 'boolean-no'" th:text="${f.unique()} ? 'да' : '—'">—</span></td>
+                    <td><span th:class="${f.required()} ? 'boolean-yes' : 'boolean-no'" th:text="${f.required()} ? 'да' : '—'">—</span></td>
+                    <td>
+                        <span class="relation-value" th:if="${f.referenceObject() != null}" th:text="'→ ' + ${f.referenceObject()}">Person</span>
+                        <span class="relation-value" th:if="${f.globalValueSet() != null}" th:text="${f.globalValueSet()}">Gender</span>
+                        <span class="relation-value" th:each="v : ${f.values()}" th:if="${f.globalValueSet() == null}" th:text="${v.apiName()}">Value</span>
+                        <span class="boolean-no" th:if="${f.referenceObject() == null and f.globalValueSet() == null and f.values().isEmpty()}">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
 </body>
 </html>

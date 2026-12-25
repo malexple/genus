@@ -1,40 +1,74 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Новое поле - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Свойства поля · ' + ${objName}, active='setup', content=~{:: content})}">
 <body>
-<h1>Новое поле для <span th:text="${objName}">Obj</span>. Шаг 2 из 3: свойства
-    (<span th:text="${state.type}">TEXT</span>)</h1>
-<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
-<form th:action="@{/setup/objects/{n}/fields/new/details(n=${objName})}" method="post">
-    <p><label>Название <input name="label" th:value="${state.label}" required></label></p>
-    <p><label>API-имя (необязательно) <input name="fieldName" th:value="${state.fieldName}"></label></p>
-    <p><label>Подсказка <input name="helpText" th:value="${state.helpText}"></label></p>
-    <p><label><input type="checkbox" name="required" value="true" th:checked="${state.required}"> Обязательное</label></p>
-    <p th:if="${state.type.name() != 'LONGTEXT'}"><label><input type="checkbox" name="indexed" value="true"
-        th:checked="${state.indexed}"> Индексировать (быстрый поиск)</label></p>
-    <p th:if="${state.type.name() != 'LONGTEXT'}"><label><input type="checkbox" name="unique" value="true"
-        th:checked="${state.unique}"> Уникальное значение</label></p>
-    <p th:if="${state.type.name() == 'TEXT'}"><label>Длина (до 4000) <input name="length" type="number" min="1" max="4000"
-        th:value="${state.length}"></label></p>
-    <p th:if="${state.type.name() == 'LOOKUP'}"><label>Связанный объект
-        <select name="referenceObject">
-            <option th:each="o : ${objects}" th:value="${o.name()}" th:text="${o.label()} + ' (' + ${o.name()} + ')'"
-                    th:selected="${o.name() == state.referenceObject}"></option>
-        </select></label></p>
-    <div th:if="${state.type.name() == 'PICKLIST' or state.type.name() == 'MULTIPICKLIST'}">
-        <p><label>Глобальный список (необязательно)
-            <select name="globalValueSet">
-                <option value="">- свои значения -</option>
-                <option th:each="s : ${sets}" th:value="${s.name()}" th:text="${s.name()}"
-                        th:selected="${s.name() == state.globalValueSet}"></option>
-            </select></label></p>
-        <p><label>Свои значения (по одному в строке, без символа «;»)<br>
-            <textarea name="valuesText" rows="6" cols="40" th:text="${state.valuesText}"></textarea></label></p>
-    </div>
-    <a th:href="@{/setup/objects/{n}/fields/new(n=${objName})}">Назад</a> <button type="submit">Далее</button>
-</form>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><a th:href="@{/setup/objects/{n}(n=${objName})}" th:text="${objName}">Person</a><span aria-hidden="true">/</span><span>Новое поле</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${objName} + ' · ' + ${state.type}">Person · TEXT</div>
+            <h1>Свойства поля</h1>
+            <p>Настройте отображение, проверку значений и связь с другими метаданными.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(2, 3)}"></div>
+    <div class="alert" role="alert" th:if="${error}"><p th:text="${error}">Ошибка</p></div>
+
+    <form class="wizard-panel" th:action="@{/setup/objects/{n}/fields/new/details(n=${objName})}" method="post">
+        <div class="field-grid">
+            <div class="form-field">
+                <label for="field-label">Название <span class="required-mark">*</span></label>
+                <input id="field-label" name="label" th:value="${state.label}" required autofocus placeholder="Например, Дата съёмки">
+            </div>
+            <div class="form-field">
+                <label for="field-api-name">API-имя</label>
+                <input id="field-api-name" name="fieldName" th:value="${state.fieldName}" placeholder="PhotoDate" pattern="[A-Za-z][A-Za-z0-9_]*">
+                <small class="field-help">Если оставить пустым, имя будет построено из названия.</small>
+            </div>
+            <div class="form-field">
+                <label for="field-help">Подсказка</label>
+                <input id="field-help" name="helpText" th:value="${state.helpText}" placeholder="Пояснение рядом с полем ввода">
+            </div>
+            <div class="form-field" th:if="${state.type.name() == 'TEXT'}">
+                <label for="field-length">Максимальная длина</label>
+                <input id="field-length" name="length" type="number" min="1" max="4000" th:value="${state.length}" placeholder="255">
+                <small class="field-help">От 1 до 4000 символов.</small>
+            </div>
+            <div class="form-field" th:if="${state.type.name() == 'LOOKUP'}">
+                <label for="field-reference">Связанный объект</label>
+                <select id="field-reference" name="referenceObject">
+                    <option th:each="o : ${objects}" th:value="${o.name()}" th:text="${o.label()} + ' (' + ${o.name()} + ')'"
+                            th:selected="${o.name() == state.referenceObject}"></option>
+                </select>
+            </div>
+            <div class="form-field" th:if="${state.type.name() == 'PICKLIST' or state.type.name() == 'MULTIPICKLIST'}">
+                <label for="field-global-set">Глобальный список</label>
+                <select id="field-global-set" name="globalValueSet">
+                    <option value="">Собственные значения</option>
+                    <option th:each="s : ${sets}" th:value="${s.name()}" th:text="${s.name()}"
+                            th:selected="${s.name() == state.globalValueSet}"></option>
+                </select>
+            </div>
+            <div class="form-field" th:if="${state.type.name() == 'PICKLIST' or state.type.name() == 'MULTIPICKLIST'}">
+                <label for="field-values">Собственные значения</label>
+                <textarea id="field-values" name="valuesText" rows="6" th:text="${state.valuesText}"
+                          placeholder="По одному значению в строке"></textarea>
+                <small class="field-help">Без символа «;». Не используется при выборе глобального списка.</small>
+            </div>
+        </div>
+
+        <div class="checkbox-group">
+            <label class="checkbox-option"><input type="checkbox" name="required" value="true" th:checked="${state.required}"> Обязательное поле</label>
+            <label class="checkbox-option" th:if="${state.type.name() != 'LONGTEXT'}"><input type="checkbox" name="indexed" value="true" th:checked="${state.indexed}"> Индексировать для быстрого поиска</label>
+            <label class="checkbox-option" th:if="${state.type.name() != 'LONGTEXT'}"><input type="checkbox" name="unique" value="true" th:checked="${state.unique}"> Требовать уникальное значение</label>
+        </div>
+        <p class="setup-note" th:if="${state.type.name() != 'LONGTEXT'}">Уникальность автоматически включает индексирование.</p>
+
+        <div class="wizard-actions">
+            <a class="button button--secondary" th:href="@{/setup/objects/{n}/fields/new(n=${objName})}">Назад</a>
+            <button class="button button--primary" type="submit">Далее</button>
+        </div>
+    </form>
+</div>
 </body>
 </html>

@@ -1,25 +1,47 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Раскладка - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Проверка раскладки · ' + ${object}, active='setup', content=~{:: content})}">
 <body>
-<h1>Раскладка для <span th:text="${object}">Obj</span>. Шаг 4 из 4: проверка</h1>
-<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
-<p>Имя: <b th:text="${state.name}">x</b>, подпись: <span th:text="${state.label}"></span></p>
-<div th:if="${definition != null}">
-    <div th:each="s : ${definition.sections()}">
-        <h3 th:text="${s.title()} + ' (колонок: ' + ${s.columnCount()} + ')'">Раздел</h3>
-        <ul><li th:each="f : ${s.fields()}" th:text="${f}">field</li></ul>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><a th:href="@{/setup/objects/{o}/layouts(o=${object})}">Раскладки</a><span aria-hidden="true">/</span><span th:text="${state.name}">Layout</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${object} + ' · ' + ${state.name}">Person · Layout</div>
+            <h1>Проверьте раскладку</h1>
+            <p>Ниже показано, какие секции и связанные списки будут сохранены.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(4, 4)}"></div>
+    <div class="alert" role="alert" th:if="${error}"><p th:text="${error}">Ошибка</p></div>
+
+    <div class="wizard-panel wizard-panel--wide" th:if="${definition != null}">
+        <dl class="review-list">
+            <div class="review-row"><dt>Имя</dt><dd class="api-name" th:text="${state.name}">PersonResearch</dd></div>
+            <div class="review-row"><dt>Подпись</dt><dd th:text="${#strings.isEmpty(state.label) ? '—' : state.label}">Персона · исследование</dd></div>
+        </dl>
+
+        <div class="definition-summary setup-section">
+            <section class="definition-section" th:each="s : ${definition.sections()}">
+                <h2 th:text="${s.title()}">Основное</h2>
+                <div class="definition-section__meta" th:text="'Колонок: ' + ${s.columnCount()}">Колонок: 2</div>
+                <ul class="field-token-list"><li th:each="f : ${s.fields()}" th:text="${f}">PrimaryName</li></ul>
+            </section>
+            <section class="definition-section" th:each="r : ${definition.relatedLists()}">
+                <h2 th:text="${r.title()}">Факты</h2>
+                <div class="definition-section__meta" th:text="${r.object()} + '.' + ${r.field()}">Fact.Person</div>
+                <ul class="field-token-list"><li th:each="c : ${r.columns()}" th:text="${c}">FactType</li></ul>
+            </section>
+        </div>
+
+        <form th:action="@{/setup/objects/{o}/layouts/wizard/save(o=${object})}" method="post">
+            <div class="wizard-actions">
+                <a class="button button--secondary" th:href="@{/setup/objects/{o}/layouts/wizard/3(o=${object})}">Назад</a>
+                <button class="button button--primary" type="submit">Сохранить раскладку</button>
+            </div>
+        </form>
     </div>
-    <div th:each="r : ${definition.relatedLists()}">
-        <h3 th:text="${r.title()} + ' - ' + ${r.object()} + '.' + ${r.field()}">Список</h3>
-        <p th:text="${r.columns()}">cols</p>
-    </div>
+    <a class="button button--secondary" th:if="${definition == null}"
+       th:href="@{/setup/objects/{o}/layouts/wizard/3(o=${object})}">Вернуться к связанным спискам</a>
 </div>
-<form th:action="@{/setup/objects/{o}/layouts/wizard/save(o=${object})}" method="post">
-    <a th:href="@{/setup/objects/{o}/layouts/wizard/3(o=${object})}">Назад</a> <button type="submit">Сохранить раскладку</button>
-</form>
 </body>
 </html>

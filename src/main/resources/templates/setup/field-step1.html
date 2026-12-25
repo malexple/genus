@@ -1,18 +1,34 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Новое поле - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Новое поле · ' + ${objName}, active='setup', content=~{:: content})}">
 <body>
-<h1>Новое поле для <span th:text="${objName}">Obj</span>. Шаг 1 из 3: тип</h1>
-<form th:action="@{/setup/objects/{n}/fields/new(n=${objName})}" method="post">
-    <p th:each="t : ${types}">
-        <label><input type="radio" name="type" th:value="${t.type().name()}" required
-                      th:checked="${state.type != null and state.type == t.type()}">
-            <b th:text="${t.label()}">Текст</b> - <span th:text="${t.description()}">описание</span></label>
-    </p>
-    <a th:href="@{/setup/objects/{n}(n=${objName})}">Отмена</a> <button type="submit">Далее</button>
-</form>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><a th:href="@{/setup/objects/{n}(n=${objName})}" th:text="${objName}">Person</a><span aria-hidden="true">/</span><span>Новое поле</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${objName}">Person</div>
+            <h1>Выберите тип поля</h1>
+            <p>Тип определяет ввод, хранение и возможности поиска по значению.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(1, 3)}"></div>
+
+    <form class="wizard-panel wizard-panel--wide" th:action="@{/setup/objects/{n}/fields/new(n=${objName})}" method="post">
+        <div class="choice-grid" role="radiogroup" aria-label="Тип поля">
+            <label class="choice-option" th:each="t : ${types}">
+                <input type="radio" name="type" th:value="${t.type().name()}" required
+                       th:checked="${state.type != null and state.type == t.type()}">
+                <span>
+                    <span class="choice-option__title" th:text="${t.label()}">Текст</span>
+                    <span class="choice-option__description" th:text="${t.description()}">Короткая строка</span>
+                </span>
+            </label>
+        </div>
+        <div class="wizard-actions">
+            <a class="button button--secondary" th:href="@{/setup/objects/{n}(n=${objName})}">Отмена</a>
+            <button class="button button--primary" type="submit">Далее</button>
+        </div>
+    </form>
+</div>
 </body>
 </html>

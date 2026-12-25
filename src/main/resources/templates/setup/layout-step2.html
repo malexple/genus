@@ -1,21 +1,41 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Раскладка - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Секции раскладки · ' + ${object}, active='setup', content=~{:: content})}">
 <body>
-<h1>Раскладка для <span th:text="${object}">Obj</span>. Шаг 2 из 4: разделы и поля</h1>
-<p>Формат: строка <code>[Название раздела | колонок]</code>, под ней по одному полю в строке. Поле можно указать один раз.</p>
-<p><a th:href="@{/setup/objects/{o}/layouts/wizard/2(o=${object}, useDefault=true)}">Заполнить всеми полями</a></p>
-<form th:action="@{/setup/objects/{o}/layouts/wizard/2(o=${object})}" method="post">
-    <textarea name="sectionsText" rows="18" cols="60" th:text="${state.sectionsText}"></textarea>
-    <p><a th:href="@{/setup/objects/{o}/layouts/wizard/1(o=${object})}">Назад</a> <button type="submit">Далее</button></p>
-</form>
-<h3>Доступные поля</h3>
-<table border="1" cellpadding="3">
-    <tr><th>Имя</th><th>Название</th><th>Тип</th></tr>
-    <tr th:each="f : ${fields}"><td th:text="${f.name()}">n</td><td th:text="${f.label()}">l</td><td th:text="${f.type()}">t</td></tr>
-</table>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><a th:href="@{/setup/objects/{o}/layouts(o=${object})}">Раскладки</a><span aria-hidden="true">/</span><span th:text="${state.name}">Layout</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${object} + ' · ' + ${state.name}">Person · Layout</div>
+            <h1>Разделы и поля</h1>
+            <p>Соберите структуру страницы записи из доступных полей объекта.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(2, 4)}"></div>
+
+    <div class="layout-editor-grid">
+        <form class="wizard-panel wizard-panel--wide" th:action="@{/setup/objects/{o}/layouts/wizard/2(o=${object})}" method="post">
+            <p class="dsl-help">Строка <code>[Название раздела | колонок]</code> начинает секцию. Ниже укажите по одному API‑имени поля в строке. Поле можно использовать только один раз.</p>
+            <p><a class="button button--secondary button--small" th:href="@{/setup/objects/{o}/layouts/wizard/2(o=${object}, useDefault=true)}">Заполнить всеми полями</a></p>
+            <label class="sr-only" for="layout-sections">Определение разделов</label>
+            <textarea class="code-editor" id="layout-sections" name="sectionsText" rows="18" spellcheck="false"
+                      th:text="${state.sectionsText}" placeholder="[Основное | 2]&#10;PrimaryName&#10;Gender"></textarea>
+            <div class="wizard-actions">
+                <a class="button button--secondary" th:href="@{/setup/objects/{o}/layouts/wizard/1(o=${object})}">Назад</a>
+                <button class="button button--primary" type="submit">Далее</button>
+            </div>
+        </form>
+
+        <aside class="layout-reference" aria-labelledby="available-fields-title">
+            <h2 id="available-fields-title">Доступные поля</h2>
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead><tr><th scope="col">API-имя</th><th scope="col">Название</th><th scope="col">Тип</th></tr></thead>
+                    <tbody><tr th:each="f : ${fields}"><td class="api-name" th:text="${f.name()}">Name</td><td th:text="${f.label()}">Имя</td><td><span class="type-badge" th:text="${f.type()}">text</span></td></tr></tbody>
+                </table>
+            </div>
+        </aside>
+    </div>
+</div>
 </body>
 </html>

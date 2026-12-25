@@ -1,19 +1,37 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Раскладка - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Связанные списки · ' + ${object}, active='setup', content=~{:: content})}">
 <body>
-<h1>Раскладка для <span th:text="${object}">Obj</span>. Шаг 3 из 4: связанные списки</h1>
-<p>Формат строки: <code>Объект.Поле | Название | Колонка1, Колонка2</code>. Поле должно быть ссылкой на текущий объект.
-    Список можно оставить пустым.</p>
-<p><a th:href="@{/setup/objects/{o}/layouts/wizard/3(o=${object}, useDefault=true)}">Заполнить предложенными</a></p>
-<form th:action="@{/setup/objects/{o}/layouts/wizard/3(o=${object})}" method="post">
-    <textarea name="relatedText" rows="10" cols="80" th:text="${state.relatedText}"></textarea>
-    <p><a th:href="@{/setup/objects/{o}/layouts/wizard/2(o=${object})}">Назад</a> <button type="submit">Далее</button></p>
-</form>
-<h3>Что можно подключить</h3>
-<pre th:text="${suggestions}"></pre>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><a th:href="@{/setup/objects/{o}/layouts(o=${object})}">Раскладки</a><span aria-hidden="true">/</span><span th:text="${state.name}">Layout</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${object} + ' · ' + ${state.name}">Person · Layout</div>
+            <h1>Связанные списки</h1>
+            <p>Добавьте на страницу записи связанные факты, имена, документы и другие записи.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(3, 4)}"></div>
+
+    <div class="layout-editor-grid">
+        <form class="wizard-panel wizard-panel--wide" th:action="@{/setup/objects/{o}/layouts/wizard/3(o=${object})}" method="post">
+            <p class="dsl-help">Формат строки: <code>Объект.Поле | Название | Колонка1, Колонка2</code>. Поле должно быть ссылкой на текущий объект. Список можно оставить пустым.</p>
+            <p><a class="button button--secondary button--small" th:href="@{/setup/objects/{o}/layouts/wizard/3(o=${object}, useDefault=true)}">Заполнить предложенными</a></p>
+            <label class="sr-only" for="layout-related">Определение связанных списков</label>
+            <textarea class="code-editor code-editor--related" id="layout-related" name="relatedText" rows="10" spellcheck="false"
+                      th:text="${state.relatedText}" placeholder="Fact.Person | Факты | FactType, Date, Value"></textarea>
+            <div class="wizard-actions">
+                <a class="button button--secondary" th:href="@{/setup/objects/{o}/layouts/wizard/2(o=${object})}">Назад</a>
+                <button class="button button--primary" type="submit">Далее</button>
+            </div>
+        </form>
+
+        <aside class="layout-reference" aria-labelledby="suggestions-title">
+            <h2 id="suggestions-title">Что можно подключить</h2>
+            <p class="setup-note">Предложения построены из текущей стандартной раскладки объекта.</p>
+            <pre th:text="${suggestions}">Fact.Person | Факты | FactType, Date</pre>
+        </aside>
+    </div>
+</div>
 </body>
 </html>

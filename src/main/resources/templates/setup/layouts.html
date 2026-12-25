@@ -1,41 +1,115 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Раскладки - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Раскладки · ' + ${object}, active='setup', content=~{:: content})}">
 <body>
-<h1>Раскладки объекта <span th:text="${object}">Obj</span></h1>
-<p><a th:href="@{/setup/objects/{o}(o=${object})}">К объекту</a> |
-    <a th:href="@{/setup/objects/{o}/layouts/new(o=${object})}">Новая раскладка</a></p>
-<h2>Раскладки</h2>
-<ul>
-    <li th:each="l : ${layouts}">
-        <b th:text="${l.name()}">Name</b> - <span th:text="${l.label()}">Подпись</span>
-        <a th:href="@{/setup/objects/{o}/layouts/{n}/edit(o=${object}, n=${l.name()})}">изменить</a>
-    </li>
-    <li th:if="${layouts.isEmpty()}"><i>Нет раскладок: используется автоматическая со всеми полями.</i></li>
-</ul>
-<h2>Назначения</h2>
-<table border="1" cellpadding="4">
-    <tr><th>Раскладка</th><th>Тип записи</th><th>Роль</th><th></th></tr>
-    <tr th:each="a : ${assignments}">
-        <td th:text="${a.layout()}">L</td>
-        <td th:text="${a.recordType() == null} ? 'любой' : ${a.recordType()}">любой</td>
-        <td th:text="${a.role() == null} ? 'любая' : ${a.role()}">любая</td>
-        <td><form th:action="@{/setup/objects/{o}/layouts/assignments/{id}/delete(o=${object}, id=${a.assignmentId()})}" method="post">
-            <button type="submit">Убрать</button></form></td>
-    </tr>
-</table>
-<h3>Назначить раскладку</h3>
-<form th:action="@{/setup/objects/{o}/layouts/assign(o=${object})}" method="post">
-    <label>Раскладка <select name="layout"><option th:each="l : ${layouts}" th:value="${l.name()}" th:text="${l.name()}"></option></select></label>
-    <label>Тип записи <select name="recordType"><option value="">любой</option>
-        <option th:each="r : ${recordTypes}" th:value="${r.apiName()}" th:text="${r.apiName()}"></option></select></label>
-    <label>Роль <select name="role"><option value="">любая</option><option>OWNER</option><option>EDITOR</option>
-        <option>VIEWER</option></select></label>
-    <button type="submit">Назначить</button>
-</form>
-<p><small>Выбирается самое специфичное назначение: тип записи важнее роли, затем «любой/любая».</small></p>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a th:href="@{/setup/objects}">Объекты</a>
+        <span aria-hidden="true">/</span>
+        <a th:href="@{/setup/objects/{o}(o=${object})}" th:text="${object}">Person</a>
+        <span aria-hidden="true">/</span>
+        <span>Раскладки</span>
+    </nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${object}">Person</div>
+            <h1>Раскладки</h1>
+            <p>Управление секциями, полями и связанными списками для разных типов записей и ролей.</p>
+        </div>
+        <div class="page-header__actions">
+            <a class="button button--primary" th:href="@{/setup/objects/{o}/layouts/new(o=${object})}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Новая раскладка
+            </a>
+        </div>
+    </header>
+
+    <section aria-labelledby="layout-list-title">
+        <div class="setup-section__header">
+            <div>
+                <h2 id="layout-list-title">Раскладки объекта</h2>
+                <p>Редактирование начинается с сохранённого определения.</p>
+            </div>
+        </div>
+        <div class="panel empty-state" th:if="${layouts.isEmpty()}">
+            <h2>Раскладок пока нет</h2>
+            <p>Используется автоматическая раскладка со всеми полями объекта.</p>
+        </div>
+        <div class="data-table-wrap" th:unless="${layouts.isEmpty()}">
+            <table class="data-table">
+                <thead><tr><th scope="col">Имя</th><th scope="col">Подпись</th><th scope="col"><span class="sr-only">Действие</span></th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${layouts}">
+                    <td class="api-name" th:text="${l.name()}">PersonDefault</td>
+                    <td th:text="${l.label()}">Стандартная</td>
+                    <td class="data-table__access"><a class="button button--secondary button--small"
+                           th:href="@{/setup/objects/{o}/layouts/{n}/edit(o=${object}, n=${l.name()})}">Изменить</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="setup-section" aria-labelledby="assignments-title">
+        <div class="setup-section__header">
+            <div>
+                <h2 id="assignments-title">Назначения</h2>
+                <p>Более специфичное правило имеет приоритет: тип записи, затем роль, затем общее назначение.</p>
+            </div>
+        </div>
+        <p class="related-empty" th:if="${assignments.isEmpty()}">Назначений пока нет.</p>
+        <div class="data-table-wrap" th:unless="${assignments.isEmpty()}">
+            <table class="data-table">
+                <thead><tr><th scope="col">Раскладка</th><th scope="col">Тип записи</th><th scope="col">Роль</th><th scope="col"><span class="sr-only">Действие</span></th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${assignments}">
+                    <td class="api-name" th:text="${a.layout()}">Layout</td>
+                    <td th:text="${a.recordType() == null ? 'Любой' : a.recordType()}">Любой</td>
+                    <td th:text="${a.role() == null ? 'Любая' : a.role()}">Любая</td>
+                    <td class="data-table__access">
+                        <form th:action="@{/setup/objects/{o}/layouts/assignments/{id}/delete(o=${object}, id=${a.assignmentId()})}" method="post">
+                            <button class="button button--quiet button--small" type="submit">Убрать</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="setup-section" th:if="${!layouts.isEmpty()}" aria-labelledby="assign-title">
+        <div class="setup-section__header">
+            <div><h2 id="assign-title">Назначить раскладку</h2></div>
+        </div>
+        <form class="panel assignment-form" th:action="@{/setup/objects/{o}/layouts/assign(o=${object})}" method="post">
+            <div class="assignment-grid">
+                <div class="form-field">
+                    <label for="assign-layout">Раскладка</label>
+                    <select id="assign-layout" name="layout" required>
+                        <option th:each="l : ${layouts}" th:value="${l.name()}" th:text="${l.name()}"></option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="assign-record-type">Тип записи</label>
+                    <select id="assign-record-type" name="recordType">
+                        <option value="">Любой</option>
+                        <option th:each="r : ${recordTypes}" th:value="${r.apiName()}" th:text="${r.apiName()} + ' — ' + ${r.label()}"></option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="assign-role">Роль</label>
+                    <select id="assign-role" name="role">
+                        <option value="">Любая</option>
+                        <option value="OWNER">Владелец</option>
+                        <option value="EDITOR">Редактор</option>
+                        <option value="VIEWER">Наблюдатель</option>
+                    </select>
+                </div>
+                <button class="button button--primary" type="submit">Назначить</button>
+            </div>
+            <p class="setup-note">Оставьте «Любой» и «Любая», чтобы создать общее назначение по умолчанию.</p>
+        </form>
+    </section>
+</div>
 </body>
 </html>

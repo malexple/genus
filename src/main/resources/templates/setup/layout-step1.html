@@ -1,16 +1,37 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Раскладка - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Раскладка · ' + ${object}, active='setup', content=~{:: content})}">
 <body>
-<h1>Раскладка для <span th:text="${object}">Obj</span>. Шаг 1 из 4: имя</h1>
-<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
-<form th:action="@{/setup/objects/{o}/layouts/wizard/1(o=${object})}" method="post">
-    <p><label>Имя (латиницей) <input name="name" th:value="${state.name}" th:readonly="${state.existing}" required></label></p>
-    <p><label>Подпись <input name="label" th:value="${state.label}"></label></p>
-    <a th:href="@{/setup/objects/{o}/layouts(o=${object})}">Отмена</a> <button type="submit">Далее</button>
-</form>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><a th:href="@{/setup/objects/{o}/layouts(o=${object})}">Раскладки</a><span aria-hidden="true">/</span><span th:text="${state.existing ? 'Редактирование' : 'Новая раскладка'}">Новая раскладка</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow" th:text="${object}">Person</div>
+            <h1 th:text="${state.existing ? 'Изменение раскладки' : 'Новая раскладка'}">Новая раскладка</h1>
+            <p>Сначала задайте техническое имя и понятную подпись для администраторов.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(1, 4)}"></div>
+    <div class="alert" role="alert" th:if="${error}"><p th:text="${error}">Ошибка</p></div>
+
+    <form class="wizard-panel" th:action="@{/setup/objects/{o}/layouts/wizard/1(o=${object})}" method="post">
+        <div class="field-grid">
+            <div class="form-field">
+                <label for="layout-name">Имя латиницей <span class="required-mark">*</span></label>
+                <input id="layout-name" name="name" th:value="${state.name}" th:readonly="${state.existing}" required
+                       autofocus placeholder="PersonResearch" pattern="[A-Za-z][A-Za-z0-9_]*">
+                <small class="field-help" th:if="${state.existing}">Имя существующей раскладки нельзя изменить.</small>
+            </div>
+            <div class="form-field">
+                <label for="layout-label">Подпись</label>
+                <input id="layout-label" name="label" th:value="${state.label}" placeholder="Персона · исследование">
+            </div>
+        </div>
+        <div class="wizard-actions">
+            <a class="button button--secondary" th:href="@{/setup/objects/{o}/layouts(o=${object})}">Отмена</a>
+            <button class="button button--primary" type="submit">Далее</button>
+        </div>
+    </form>
+</div>
 </body>
 </html>

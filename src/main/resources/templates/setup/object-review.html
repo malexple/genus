@@ -1,20 +1,31 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Новый объект - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Проверка объекта', active='setup', content=~{:: content})}">
 <body>
-<h1>Новый объект. Шаг 2 из 2: проверка</h1>
-<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
-<ul>
-    <li>Название: <b th:text="${state.label}">x</b></li>
-    <li>Множественное: <span th:text="${state.pluralLabel}"></span></li>
-    <li>API-имя: <b th:text="${state.objName}">x</b></li>
-    <li>Описание: <span th:text="${state.description}"></span></li>
-</ul>
-<form th:action="@{/setup/objects/new/create}" method="post">
-    <a th:href="@{/setup/objects/new}">Назад</a> <button type="submit">Создать и добавить поля</button>
-</form>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><span>Новый объект</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow">Новый объект</div>
+            <h1>Проверьте настройки</h1>
+            <p>После создания можно сразу добавить первое поле нового объекта.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(2, 2)}"></div>
+    <div class="alert" role="alert" th:if="${error}"><p th:text="${error}">Ошибка</p></div>
+
+    <form class="wizard-panel" th:action="@{/setup/objects/new/create}" method="post">
+        <dl class="review-list">
+            <div class="review-row"><dt>Название</dt><dd th:text="${state.label}">Фотография</dd></div>
+            <div class="review-row"><dt>Множественное число</dt><dd th:text="${#strings.isEmpty(state.pluralLabel) ? '—' : state.pluralLabel}">Фотографии</dd></div>
+            <div class="review-row"><dt>API-имя</dt><dd class="api-name" th:text="${state.objName}">Photo</dd></div>
+            <div class="review-row"><dt>Описание</dt><dd th:text="${#strings.isEmpty(state.description) ? '—' : state.description}">Семейная фотография</dd></div>
+        </dl>
+        <div class="wizard-actions">
+            <a class="button button--secondary" th:href="@{/setup/objects/new}">Назад</a>
+            <button class="button button--primary" type="submit">Создать и добавить поля</button>
+        </div>
+    </form>
+</div>
 </body>
 </html>

@@ -1,18 +1,44 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Новый объект - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Новый объект', active='setup', content=~{:: content})}">
 <body>
-<h1>Новый объект. Шаг 1 из 2: названия</h1>
-<p th:if="${error}" th:text="${error}" style="color:#b00020">Ошибка</p>
-<form th:action="@{/setup/objects/new}" method="post">
-    <p><label>Название (единственное число) <input name="label" th:value="${state.label}" required></label></p>
-    <p><label>Название (множественное) <input name="pluralLabel" th:value="${state.pluralLabel}"></label></p>
-    <p><label>API-имя (необязательно, строится из названия) <input name="objName" th:value="${state.objName}"></label></p>
-    <p><label>Описание <input name="description" th:value="${state.description}"></label></p>
-    <a th:href="@{/setup/objects}">Отмена</a> <button type="submit">Далее</button>
-</form>
+<div th:fragment="content">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a th:href="@{/setup/objects}">Объекты</a><span aria-hidden="true">/</span><span>Новый объект</span></nav>
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow">Новый объект</div>
+            <h1>Названия и описание</h1>
+            <p>Задайте понятное имя для пользователей и техническое API‑имя для метаданных.</p>
+        </div>
+    </header>
+    <div th:replace="~{fragments/setup :: steps(1, 2)}"></div>
+    <div class="alert" role="alert" th:if="${error}"><p th:text="${error}">Ошибка</p></div>
+
+    <form class="wizard-panel" th:action="@{/setup/objects/new}" method="post">
+        <div class="field-grid">
+            <div class="form-field">
+                <label for="object-label">Название в единственном числе <span class="required-mark">*</span></label>
+                <input id="object-label" name="label" th:value="${state.label}" required autofocus placeholder="Например, Фотография">
+            </div>
+            <div class="form-field">
+                <label for="object-plural-label">Название во множественном числе</label>
+                <input id="object-plural-label" name="pluralLabel" th:value="${state.pluralLabel}" placeholder="Фотографии">
+            </div>
+            <div class="form-field">
+                <label for="object-api-name">API-имя</label>
+                <input id="object-api-name" name="objName" th:value="${state.objName}" placeholder="Photo" pattern="[A-Za-z][A-Za-z0-9_]*">
+                <small class="field-help">Можно оставить пустым — имя будет построено из названия.</small>
+            </div>
+            <div class="form-field">
+                <label for="object-description">Описание</label>
+                <textarea id="object-description" name="description" th:text="${state.description}" placeholder="Что описывает этот объект в архиве"></textarea>
+            </div>
+        </div>
+        <div class="wizard-actions">
+            <a class="button button--secondary" th:href="@{/setup/objects}">Отмена</a>
+            <button class="button button--primary" type="submit">Далее</button>
+        </div>
+    </form>
+</div>
 </body>
 </html>

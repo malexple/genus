@@ -1,25 +1,69 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Объекты - Genus</title>
-</head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/shell :: shell(title='Объекты', active='setup', content=~{:: content})}">
 <body>
-<h1>Объекты</h1>
-<p><a th:href="@{/setup/objects/new}">Новый объект</a> | <a th:href="@{/}">На главную</a></p>
-<table border="1" cellpadding="4">
-    <tr><th>API-имя</th><th>Название</th><th>Тип</th><th>Полей</th><th>Свободно</th></tr>
-    <tr th:each="o : ${objects}">
-        <td><a th:href="@{/setup/objects/{n}(n=${o.name()})}" th:text="${o.name()}">Person</a></td>
-        <td th:text="${o.label()}">Персона</td>
-        <td th:text="${o.custom()} ? 'пользовательский' : 'стандартный'">стандартный</td>
-        <td th:text="${o.fieldCount()}">10</td>
-        <td th:text="${o.freeSlots()}">40</td>
-    </tr>
-</table>
-<h2>Глобальные списки</h2>
-<ul>
-    <li th:each="s : ${sets}"><span th:text="${s.name()}">Gender</span> (<span th:text="${s.valueCount()}">4</span>)</li>
-</ul>
+<div th:fragment="content">
+    <header class="page-header">
+        <div class="page-header__copy">
+            <div class="eyebrow">Настройка схемы</div>
+            <h1>Объекты</h1>
+            <p>Структура семейного архива: персоны, факты, события, источники и пользовательские сущности.</p>
+        </div>
+        <div class="page-header__actions">
+            <a class="button button--primary" th:href="@{/setup/objects/new}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Новый объект
+            </a>
+        </div>
+    </header>
+
+    <section aria-labelledby="object-list-title">
+        <div class="list-meta">
+            <span id="object-list-title">Объекты архива</span>
+            <span class="list-meta__count" th:text="'Всего: ' + ${#lists.size(objects)}">Всего: 0</span>
+        </div>
+        <div class="data-table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th scope="col">API-имя</th>
+                    <th scope="col">Название</th>
+                    <th scope="col">Тип</th>
+                    <th scope="col">Полей</th>
+                    <th scope="col">Свободно</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${objects}">
+                    <td><a class="api-name" th:href="@{/setup/objects/{n}(n=${o.name()})}" th:text="${o.name()}">Person</a></td>
+                    <td><a class="data-table__primary" th:href="@{/setup/objects/{n}(n=${o.name()})}" th:text="${o.label()}">Персона</a></td>
+                    <td>
+                        <span class="type-badge" th:classappend="${o.custom()} ? 'type-badge--custom'"
+                              th:text="${o.custom()} ? 'пользовательский' : 'стандартный'">стандартный</span>
+                    </td>
+                    <td class="data-table__number" th:text="${o.fieldCount()}">10</td>
+                    <td class="data-table__number" th:text="${o.freeSlots()}">40</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="setup-section" aria-labelledby="value-sets-title">
+        <div class="setup-section__header">
+            <div>
+                <h2 id="value-sets-title">Глобальные списки</h2>
+                <p>Общие наборы значений, доступные полям разных объектов.</p>
+            </div>
+            <span class="badge" th:text="'Наборов: ' + ${#lists.size(sets)}">Наборов: 0</span>
+        </div>
+        <div class="value-set-grid">
+            <div class="value-set" th:each="s : ${sets}">
+                <span class="value-set__name" th:text="${s.name()}">Gender</span>
+                <span class="value-set__count" th:text="${s.valueCount()} + ' знач.'">4 знач.</span>
+            </div>
+        </div>
+    </section>
+</div>
 </body>
 </html>
